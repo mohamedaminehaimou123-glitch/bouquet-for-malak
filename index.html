@@ -307,6 +307,7 @@ const COLORS={
   jaune:{c:'#ffd46c',base:'#fff1ba',edge:'#ffae47',amt:.3,adj:'jaunes'},
   bordeaux:{c:'#701027',base:'#3a0512',edge:'#4d0719',amt:.4,adj:'bordeaux'},
   bleu:{c:'#8fb2ec',base:'#e4ecfb',edge:'#6f93d8',amt:.35,adj:'bleues'},
+  lilas:{c:'#a983d8',base:'#e9def7',edge:'#8a62c4',amt:.35,adj:'lilas'},
 };
 const HARMONIES=[['rouge'],['rouge','blanc'],['rose','poudre'],['poudre','blanc'],['peche','corail','blanc'],
   ['lavande','blanc','poudre'],['fuchsia','rose','poudre'],['jaune','peche','blanc'],['bordeaux','rouge'],['blanc'],
@@ -327,9 +328,24 @@ const STYLES2=[...STYLES.map(([st,w])=>[st,w*.7]),
   [{mix:[['carnation',.6],['rose',.4]],n:[11,14]},1.2],
   [{mix:[['anemone',.45],['ranunc',.3],['rose',.25]],n:[11,14]},1.2],
   [{mix:[['carnation',.25],['lily',.2],['hydrangea',.2],['rose',.35]],n:[10,13]},1.1]];
-const NEW_TYPES=new Set(['sunflower','anemone','carnation','lily','hydrangea']),ACCENTS=[['carnation',1],['anemone',1],['lily',.8],['hydrangea',.5]];
+const NEW_TYPES=new Set(['sunflower','anemone','carnation','lily','hydrangea','gerbera','calla','dahlia','lilac','cosmos','orchid']),ACCENTS=[['carnation',1],['anemone',1],['lily',.8],['hydrangea',.5]];
+const NEW_FROM2='2026-12-15';   // encore plus de fleurs à partir de ce bouquet
+const STYLES3=[...STYLES2,
+  [{mix:[['gerbera',.6],['daisy',.2],['ranunc',.2]],n:[11,14]},1.1],
+  [{mix:[['calla',.4],['rose',.4],['lily',.2]],n:[10,13]},1.1],
+  [{mix:[['dahlia',.45],['rose',.3],['ranunc',.25]],n:[11,14]},1.1],
+  [{mix:[['lilac',.35],['tulip',.3],['peony',.35]],n:[9,12]},1],
+  [{mix:[['cosmos',.5],['daisy',.25],['anemone',.25]],n:[11,14]},1.1],
+  [{mix:[['orchid',.4],['rose',.35],['calla',.25]],n:[9,12]},1]];
+const ACCENTS3=[...ACCENTS,['gerbera',.8],['dahlia',.8],['cosmos',.8],['calla',.6],['orchid',.5],['lilac',.6]];
 const HARMONIES2=[...HARMONIES,['bleu','blanc'],['bleu','lavande','blanc'],['jaune','blanc','peche'],['rose','bleu','blanc']];
 function colorFor(type,harm){if(type==='daisy')return'blanc';if(type==='sunflower')return'jaune';const k=pick(harm);
+  if(type==='gerbera')return({poudre:'rose',blanc:'peche',lavande:'fuchsia',bordeaux:'rouge',bleu:'jaune'})[k]||k;
+  if(type==='calla')return({rouge:'bordeaux',fuchsia:'bordeaux',corail:'peche',bleu:'lavande'})[k]||k;
+  if(type==='dahlia')return({bleu:'lavande'})[k]||k;
+  if(type==='lilac')return k==='blanc'?'blanc':'lilas';
+  if(type==='cosmos')return({poudre:'rose',lavande:'rose',jaune:'blanc',peche:'rose',corail:'fuchsia',rouge:'bordeaux',bleu:'blanc'})[k]||k;
+  if(type==='orchid')return({rouge:'fuchsia',bordeaux:'fuchsia',corail:'rose',peche:'blanc',jaune:'blanc',bleu:'lavande'})[k]||k;
   if(type==='hydrangea')return({rouge:'fuchsia',bordeaux:'fuchsia',corail:'rose',peche:'poudre',jaune:'blanc'})[k]||k;
   if(type==='anemone')return({peche:'blanc',corail:'rouge',jaune:'blanc',bordeaux:'rouge',bleu:'lavande'})[k]||k;
   if(type!=='hydrangea'&&k==='bleu')return'lavande';
@@ -349,12 +365,14 @@ const WRAPS=[
 /* ================= Textures procédurales ================= */
 function canvas(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
 function tex(c,srgb){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
-const petalCanvas=canvas(256,256,(g,w,h)=>{
+const petalCanvas=canvas(512,512,(g,w,h)=>{
   g.fillStyle='#fff';g.fillRect(0,0,w,h);
-  for(let i=0;i<90;i++){const x0=w/2+(Math.random()-.5)*w*.3,x1=Math.random()*w;
-    g.strokeStyle=`rgba(110,70,80,${.015+Math.random()*.035})`;g.lineWidth=.5+Math.random()*1.2;
+  for(let i=0;i<14;i++){const x=Math.random()*w,y=Math.random()*h,r=w*(.08+Math.random()*.18),gr=g.createRadialGradient(x,y,0,x,y,r);
+    gr.addColorStop(0,`rgba(120,80,90,${.02+Math.random()*.03})`);gr.addColorStop(1,'rgba(120,80,90,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+  for(let i=0;i<170;i++){const x0=w/2+(Math.random()-.5)*w*.3,x1=Math.random()*w,a=.012+Math.random()*.035;
+    g.strokeStyle=`rgba(105,62,76,${a})`;g.lineWidth=.45+Math.random()*1.3;
     g.beginPath();g.moveTo(x0,h);g.bezierCurveTo(x0,h*.65,x1,h*.35,x1,0);g.stroke();}
-  for(let i=0;i<2500;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.035})`;g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}
+  for(let i=0;i<9000;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*.03})`;g.fillRect(Math.random()*w,Math.random()*h,1.3,1.3)}
 });
 const leafCanvas=canvas(256,256,(g,w,h)=>{
   g.fillStyle='#d9d9d9';g.fillRect(0,0,w,h);
@@ -582,6 +600,69 @@ function makeHydrangea(S,O,pal){
         ccol.copy(light).lerp(main,mix(.5,1,b)).lerp(grn,gr).multiplyScalar(vr);return[pc.x,pc.y,pc.z,po.x,po.y,po.z,ccol.r,ccol.g,ccol.b]})}}
   B.group(1);ballInto(B,0,S*.03,0,Rh*.9,Rh*.82,C('#5f7d45'),C('#3f5a2e'),12,8);return B.build(true)}
 
+
+/* ---------- Encore plus de fleurs (gerbera, calla, dahlia, lilas, cosmos, orchidée) ---------- */
+function makeGerbera(S,O,pal){
+  const B=new GB(),main=C(pal.c),base=C(pal.base),edge=C(pal.edge),c=new THREE.Color(),n1=Math.round(rand(24,28)),n2=Math.round(rand(18,22));
+  const ray=outer=>(k,i,j,closed)=>{const o=closed?.08:O,n=outer?n1:n2;
+    return{...BASEP,th:i*6.2832/n+(outer?0:3.1416/n)+j.a*.04,h:S*(outer?.5:.37)*(1+j.b*.04),r0:S*(outer?.15:.125),y0:S*(outer?0:.018),w:S*(outer?.12:.09),
+      phi0:mix(.25,1.28,o),phi1:mix(.3,1.52+j.b*.06,o),pexp:1.1,curl:.05*o,cs:.6,kap:()=>1.8/S,ruf:S*.004,rf:j.rf,rp:j.rp,round:.35,wb:.35,wm:.45,notch:.04}};
+  const col=(k,bb,a,j)=>c.copy(base).lerp(main,smooth(0,.25,bb)).lerp(edge,smooth(.85,1,bb)*.3).multiplyScalar(j.v);
+  petalsInto(B,n1,ray(true),col,k=>[5,9]);petalsInto(B,n2,ray(false),col,k=>[4,7]);
+  B.group(1);ballInto(B,0,S*.012,0,S*.145,S*.035,C('#3b4a1f'),C('#1d2610'),14,5);
+  const ring=pal===COLORS.jaune||pal===COLORS.blanc?C('#7a5a16'):C('#e9c64b');
+  for(let i=0;i<80;i++){const t=(i+.5)/80,an=i*2.39996,r=S*.145*Math.sqrt(t),p=new V3(Math.sin(an)*r,S*(.04-.01*t),Math.cos(an)*r);
+    B.cone(p,new V3(Math.sin(an)*.3*t,1,Math.cos(an)*.3*t).normalize(),S*.009,S*(.02+.015*t),t>.62?ring:C('#2a2410'),4)}
+  sepalsInto(B,S,10,.18);return B.build(true)}
+function makeCalla(S,O,pal){
+  const B=new GB(),main=C(pal.c),base=C(pal.base).lerp(C('#bcd38e'),.65),edge=C(pal.edge),c=new THREE.Color(),H=S*.92;
+  const at=(a,b,o,out)=>{const th=(a-.5)*2*Math.PI*mix(.97,.5,smooth(.3,1,b)*(.4+.6*o)),hm=mix(.6,1,Math.pow(Math.cos(th/2),7)),bb=b*hm;
+    const tip=smooth(.82,1,bb)*Math.pow(Math.cos(th/2),6),r=S*(.028+mix(.1,.25,o)*Math.pow(bb,1.5))+S*mix(.02,.16,o)*smooth(.55,1,bb)*(1-Math.pow(Math.cos(th/2),2))+S*.12*o*tip;
+    out.set(Math.sin(th)*r,H*bb-S*.06*o*tip-S*.02,-Math.cos(th)*r);return bb};
+  const po=new V3(),pc=new V3();
+  B.grid(26,18,(a,b)=>{const bb=at(a,b,O,po);at(a,b,.08,pc);c.copy(base).lerp(main,smooth(.03,.3,bb)).lerp(edge,smooth(.85,1,bb)*.2);return[pc.x,pc.y,pc.z,po.x,po.y,po.z,c.r,c.g,c.b]});
+  B.group(1);tubeInto(B,new V3(0,-S*.02,0),new V3(0,S*.46,0),S*.03,C('#e8c33c'),C('#f6dc6a'),8);ballInto(B,0,S*.46,0,S*.03,S*.028,C('#f6dc6a'),C('#e8c33c'),8,4);
+  tubeInto(B,new V3(0,-S*.12,0),new V3(0,S*.03,0),S*.045,GREEN,GREEN_L,8);return B.build(true)}
+function makeDahlia(S,O,pal){
+  const B=new GB(),n=Math.round(rand(150,170)),main=C(pal.c),base=C(pal.base),edge=C(pal.edge),c=new THREE.Color(),R=S*.27;
+  const par=(k,i,j,closed)=>{const o=closed?0:O,s=closed?.78:1,fi=mix(.04,2.05,Math.pow(k,.8))*(closed?.72:mix(.85,1,o)),Rr=R*s;
+    return{...BASEP,th:i*2.39996+j.a*.05,h:S*s*(.08+.08*k),r0:Rr*Math.sin(fi),y0:Rr*(Math.cos(fi)-.15),w:S*s*(.075+.065*k),
+      phi0:fi*.9,phi1:fi*1.04+.08*o,pexp:1,curl:0,kap:()=>20/S,ruf:0,round:.55,wb:.55,wm:.5}};
+  petalsInto(B,n,par,(k,bb,a,j)=>c.copy(base).lerp(main,smooth(0,.55,bb)*mix(.55,1,k)).lerp(edge,smooth(.7,1,bb)*.35).multiplyScalar(j.v*mix(.68,1,Math.sqrt(k))),k=>[4,4]);
+  B.group(1);ballInto(B,0,-R*.15,0,R*.95,R*.95,C(pal.base).lerp(C(pal.c),.4).multiplyScalar(.55),C(pal.c).multiplyScalar(.4),10,8);sepalsInto(B,S,8,.15);return B.build(true)}
+function makeLilac(S,O,pal){
+  const B=new GB(),main=C(pal.c),light=C(pal.base),c=new THREE.Color(),NFL=Math.round(rand(180,200)),po=new V3(),pc=new V3();
+  for(let f=0;f<NFL;f++){const t=(f+.5)/NFL,an=f*2.39996+rand(-.2,.2),y=S*(.06+.78*t),Rc=S*(.06+.22*Math.pow(1-t,.75));
+    const nrm=new V3(Math.sin(an),.35+.45*t,Math.cos(an)).normalize(),cen=new V3(Math.sin(an)*Rc,y,Math.cos(an)*Rc);
+    const tng=new V3().crossVectors(nrm,Math.abs(nrm.y)<.95?new V3(0,1,0):new V3(1,0,0)).normalize(),bt=new V3().crossVectors(nrm,tng);
+    const bud=t>.8&&rnd()<.6,sz=S*rand(.058,.074)*(bud?.6:1),rot=rand(0,6.28),vr=1+rand(-.1,.08),ccol=new THREE.Color();
+    for(let q=0;q<4;q++){const a0=rot+q*1.5708,dx=tng.clone().multiplyScalar(Math.cos(a0)).addScaledVector(bt,Math.sin(a0)),dy=tng.clone().multiplyScalar(-Math.sin(a0)).addScaledVector(bt,Math.cos(a0));
+      B.grid(2,3,(a,b)=>{const w=(a-.5)*sz*.9*Math.pow(Math.sin(Math.PI*(.06+.94*b)),.6),cup=sz*(bud?.9*b:.25*b*b-.08*b);
+        po.copy(cen).addScaledVector(dx,b*sz*(bud?.45:1)).addScaledVector(dy,w).addScaledVector(nrm,cup);
+        pc.copy(cen).multiplyScalar(.9).addScaledVector(dx,b*sz*.25).addScaledVector(nrm,b*sz*.5).addScaledVector(dy,w*.5);
+        ccol.copy(main).lerp(light,mix(.05,.5,b)*(bud?.3:1)).multiplyScalar(vr*(bud?.82:1));return[pc.x,pc.y,pc.z,po.x,po.y,po.z,ccol.r,ccol.g,ccol.b]})}}
+  B.group(1);ballInto(B,0,S*.43,0,S*.17,S*.4,C(pal.c).multiplyScalar(.72),C(pal.c).lerp(C('#4c5a34'),.5).multiplyScalar(.6),10,8);return B.build(true)}
+function makeCosmos(S,O,pal){
+  const B=new GB(),n=8,main=C(pal.c),base=C(pal.base),c=new THREE.Color();
+  const par=(k,i,j,closed)=>{const o=closed?.05:O;
+    return{...BASEP,th:i*6.2832/n+j.a*.06,h:S*(.46+j.b*.03),r0:S*.08,y0:0,w:S*.25,phi0:mix(.2,1.2,o),phi1:mix(.25,1.5+j.b*.08,o),pexp:1.2,curl:.04*o,cs:.7,
+      kap:()=>mix(3,1.4,o)/S,ruf:S*.007,rf:j.rf,rp:j.rp,round:.04,wb:.18,wm:.7,scal:.11,scf:10.5}};
+  petalsInto(B,n,par,(k,bb,a,j)=>c.copy(base).lerp(main,smooth(0,.3,bb)).multiplyScalar(j.v*mix(.75,1,smooth(0,.4,bb))),k=>[9,9]);
+  B.group(1);ballInto(B,0,S*.03,0,S*.085,S*.05,C('#e8b71e'),C('#a8740c'),10,6);
+  for(let i=0;i<44;i++){const an=i*2.39996,r=S*(.02+.07*Math.sqrt((i+.5)/44)),p=new V3(Math.sin(an)*r,S*.055,Math.cos(an)*r);
+    B.cone(p,new V3(Math.sin(an)*.3,1,Math.cos(an)*.3).normalize(),S*.008,S*.03,C('#f2c62a'),4)}
+  sepalsInto(B,S,8,.18);return B.build(true)}
+function makeOrchid(S,O,pal){
+  const B=new GB(),main=C(pal.c),base=C(pal.base),edge=C(pal.edge),lipC=C(pal.edge).lerp(C('#8e1350'),.55),yel=C('#f2c94c'),c=new THREE.Color();
+  const part=(th,h,w,round,kp,phiO)=>(k,i,j,closed)=>{const o=closed?.12:O;
+    return{...BASEP,th:th[i]+j.a*.03,h:S*h*(closed?.6:1),r0:S*.03,y0:S*.02,w:S*w*(closed?.7:1),phi0:mix(.15,phiO-.1,o),phi1:mix(.25,phiO,o),pexp:1.2,curl:.03*o,cs:.7,
+      kap:()=>kp/S,ruf:S*.004,rf:j.rf,rp:j.rp,round,wb:.25,wm:.55}};
+  const col=(k,bb,a,j)=>c.copy(base).lerp(main,smooth(0,.3,bb)).lerp(edge,smooth(.85,1,bb)*.2).multiplyScalar(j.v);
+  petalsInto(B,3,part([0,2.35,-2.35],.42,.16,.35,2.2,1.42),col,k=>[6,9]);          // sépales
+  petalsInto(B,2,part([1.12,-1.12],.43,.4,.5,1.4,1.38),col,k=>[9,10]);              // pétales larges
+  petalsInto(B,1,part([3.1416],.26,.2,.45,9,1.05),(k,bb,a)=>c.copy(yel).lerp(lipC,smooth(.15,.5,bb)).lerp(main,smooth(.85,1,bb)*.3),k=>[7,8]);  // labelle
+  B.group(1);ballInto(B,0,S*.08,-S*.02,S*.035,S*.05,C('#fff6f2'),C('#f1dfe2'),8,5);ballInto(B,0,-S*.02,0,S*.05,S*.05,GREEN_L,GREEN,8,4);
+  return B.build(true)}
 /* ---------- Feuillage ---------- */
 function leafInto(B,base,f,upHint,len,wid,cD,cL,droop=.25,fold=.35){
   const s=new V3().crossVectors(f,upHint).normalize(),n=new V3().crossVectors(s,f).normalize(),c=new THREE.Color(),p=new V3(),ser=rand(9,13);
@@ -705,11 +786,11 @@ scene.environment=pmrem.fromScene(new RoomEnvironment(renderer),.04).texture;
 const camera=new THREE.PerspectiveCamera(31,1,.1,60);
 camera.position.set(0,2.0,8.1);camera.lookAt(0,.8,0);
 
-scene.add(new THREE.HemisphereLight(0xfff2f4,0xb5a29a,.55));
-const key=new THREE.DirectionalLight(0xfff2e4,3.1);key.position.set(2.8,6.2,5);key.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xfff2f4,0xb5a29a,.42));
+const key=new THREE.DirectionalLight(0xfff2e4,3.35);key.position.set(2.8,6.2,5);key.castShadow=true;
 key.shadow.mapSize.set(COARSE?1024:2048,COARSE?1024:2048);Object.assign(key.shadow.camera,{left:-2.4,right:2.4,top:3.1,bottom:-2.3,near:1,far:20});
 key.shadow.bias=-.0004;key.shadow.normalBias=.025;key.shadow.radius=4;key.target.position.set(0,.9,0);scene.add(key,key.target);
-const rim=new THREE.DirectionalLight(0xffd3df,1.5);rim.position.set(-4,3.5,-5);scene.add(rim);
+const rim=new THREE.DirectionalLight(0xffd3df,1.85);rim.position.set(-4,3.5,-5);scene.add(rim);
 const fill=new THREE.DirectionalLight(0xe9f0ff,.55);fill.position.set(-5,1.2,3);scene.add(fill);
 
 const tilt=new THREE.Group();tilt.rotation.x=.2;tilt.position.y=.05;scene.add(tilt);
@@ -719,18 +800,36 @@ const hr=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function droopOf(dir,i){const ax=new V3().crossVectors(new V3(0,1,0),dir);if(ax.lengthSq()<.02){const a=hr(i)*6.283;ax.set(Math.cos(a),0,Math.sin(a))}return{ax:ax.normalize(),dr:.5+.4*hr(i+50)}}
 function applyTints(c,h){for(const t of c.tints){t.m.color.copy(t.dead).lerp(t.base,h);if(t.sheen!=null)t.m.sheen=t.sheen*(.15+.85*h)}}
 
-function petalMaterial(hex,o={}){return new THREE.MeshPhysicalMaterial({vertexColors:true,map:TEX.petal,bumpMap:TEX.petalBump,bumpScale:o.bump??.35,
-  roughness:o.rough??.62,sheen:o.sheen??.8,sheenRoughness:.45,sheenColor:C(hex).lerp(WHITE,.5),side:THREE.DoubleSide,envMapIntensity:.55})}
+const PETAL_LIGHT=THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',
+  'float wrapNL=saturate((dot(geometryNormal,directLight.direction)+.32)/1.32);reflectedLight.directDiffuse+=wrapNL*directLight.color*BRDF_Lambert(material.diffuseColor);'+
+  'float backNL=saturate(-dot(geometryNormal,directLight.direction));reflectedLight.directDiffuse+=backNL*directLight.color*BRDF_Lambert(material.diffuseColor)*(.22+.6*material.diffuseColor);');
+const petalOBC=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_physical_pars_fragment>',PETAL_LIGHT)};
+function petalMaterial(hex,o={}){const m=new THREE.MeshPhysicalMaterial({vertexColors:true,map:TEX.petal,bumpMap:TEX.petalBump,bumpScale:o.bump??.35,
+  roughness:o.rough??.62,sheen:o.sheen??.8,sheenRoughness:.45,sheenColor:C(hex).lerp(WHITE,.5),side:THREE.DoubleSide,envMapIntensity:.55});
+  m.onBeforeCompile=petalOBC;m.customProgramCacheKey=()=>'petal-translucent';return m}
+/* --- occlusion ambiante « cuite » : les creux entre les pétales s'assombrissent comme sur une vraie fleur --- */
+const AO_DIRS=(()=>{const d=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(let c=-1;c<=1;c++)if(a||b||c){const l=Math.hypot(a,b,c);d.push(a/l,b/l,c/l)}return d})();
+function bakeAO(g,str=.5){const pa=(g.morphAttributes.position&&g.morphAttributes.position[0])||g.attributes.position,col=g.attributes.color;if(!col)return;
+  const p=pa.array,n=pa.count;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
+  for(let i=0;i<3*n;i+=3){const x=p[i],y=p[i+1],z=p[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+  const G=22,sz=Math.max(x1-x0,y1-y0,z1-z0)/(G-6)||1,ox=x0-3*sz,oy=y0-3*sz,oz=z0-3*sz,occ=new Uint8Array(G*G*G);
+  const cell=(x,y,z)=>{const i=Math.floor((x-ox)/sz),j=Math.floor((y-oy)/sz),k=Math.floor((z-oz)/sz);return i<0||j<0||k<0||i>=G||j>=G||k>=G?-1:(i*G+j)*G+k};
+  for(let i=0;i<3*n;i+=3){const c=cell(p[i],p[i+1],p[i+2]);if(c>=0)occ[c]=1}
+  const ca=col.array,r1=2.2*sz,r2=4.2*sz;
+  for(let i=0;i<3*n;i+=3){const x=p[i],y=p[i+1],z=p[i+2];let hit=0;
+    for(let d=0;d<78;d+=3){const dx=AO_DIRS[d],dy=AO_DIRS[d+1],dz=AO_DIRS[d+2];let c=cell(x+dx*r1,y+dy*r1,z+dz*r1);if(c>=0&&occ[c])hit++;c=cell(x+dx*r2,y+dy*r2,z+dz*r2);if(c>=0&&occ[c])hit++}
+    const ao=1-str*smooth(.26,.8,hit/52);ca[i]*=ao;ca[i+1]*=ao;ca[i+2]*=ao}
+  col.needsUpdate=true}
 
 const CEN=new V3(0,1.0,0),RD=1.05,MAXP=1.12;
-const RAD={rose:[.31,.37],peony:[.37,.44],ranunc:[.25,.31],tulip:[.19,.23],daisy:[.28,.33],sunflower:[.33,.39],anemone:[.26,.31],carnation:[.24,.29],lily:[.34,.4],hydrangea:[.36,.42]};
+const RAD={rose:[.31,.37],peony:[.37,.44],ranunc:[.25,.31],tulip:[.19,.23],daisy:[.28,.33],sunflower:[.33,.39],anemone:[.26,.31],carnation:[.24,.29],lily:[.34,.4],hydrangea:[.36,.42],gerbera:[.3,.35],calla:[.17,.2],dahlia:[.25,.3],lilac:[.19,.22],cosmos:[.27,.32],orchid:[.27,.31]};
 function reach(g){const a=(g.morphAttributes.position?g.morphAttributes.position[0]:g.attributes.position).array;let m=0;for(let i=0;i<a.length;i+=3)m=Math.max(m,Math.hypot(a[i],a[i+2]));return m}
 function capDir(p0=0,p1=MAXP){const cp=mix(Math.cos(p1),Math.cos(p0),rnd()),sp=Math.sqrt(1-cp*cp),az=rand(0,6.2832);return new V3(sp*Math.sin(az),cp,sp*Math.cos(az))}
 
 function buildBouquet(dateStr){
   const v2=dateStr>=NEW_FROM;rnd=mulberry(seedFrom((v2?'bouquet-malak-':'malak-3d-')+dateStr));
-  let style=weighted(v2?STYLES2:STYLES),harm=pick(v2?HARMONIES2:HARMONIES),wrap=pick(WRAPS);
-  let acc=null;if(v2&&style.mix[0][0]!=='tulip'&&!style.mix.some(m=>NEW_TYPES.has(m[0]))&&rnd()<.65){acc=weighted(ACCENTS);style={...style,mix:[...style.mix,[acc,.2]]}}
+  const v3=dateStr>=NEW_FROM2;let style=weighted(v3?STYLES3:v2?STYLES2:STYLES),harm=pick(v2?HARMONIES2:HARMONIES),wrap=pick(WRAPS);
+  let acc=null;if(v2&&style.mix[0][0]!=='tulip'&&!style.mix.some(m=>NEW_TYPES.has(m[0]))&&rnd()<.65){acc=weighted(v3?ACCENTS3:ACCENTS);style={...style,mix:[...style.mix,[acc,.2]]}}
   const occ=occasion(dateStr);if(occ){style=occ.style;harm=occ.harm;wrap=WRAPS[occ.wrap];acc=null}   // jours spéciaux
   const root=new THREE.Group(),flowers=[],stemGeos=[],fineGeos=[],tints=[];
   const tint=(m,kind)=>{tints.push({m,base:(m.userData.base||m.color).clone(),dead:DEAD[kind],sheen:m.isMeshPhysicalMaterial?m.sheen:null,rough:m.roughness,env:m.envMapIntensity??1,wet:kind==='petal'||m.map===TEX.leaf});return m};
@@ -761,8 +860,14 @@ function buildBouquet(dateStr){
     else if(sp.type==='carnation'){geo=makeCarnation(1,rand(.7,1),pal);mat=petalMaterial(pal.c,{sheen:.7})}
     else if(sp.type==='lily'){geo=makeLily(1,rand(.6,1),pal);mat=petalMaterial(pal.c,{rough:.45,sheen:.5})}
     else if(sp.type==='hydrangea'){geo=makeHydrangea(1,1,pal);mat=petalMaterial(pal.c,{rough:.7,sheen:.3})}
+    else if(sp.type==='gerbera'){geo=makeGerbera(1,rand(.8,1),pal);mat=petalMaterial(pal.c,{rough:.45,sheen:.45})}
+    else if(sp.type==='calla'){geo=makeCalla(1,rand(.8,1),pal);mat=petalMaterial(pal.c,{rough:.38,sheen:.3})}
+    else if(sp.type==='dahlia'){geo=makeDahlia(1,rand(.8,1),pal);mat=petalMaterial(pal.c,{sheen:.6})}
+    else if(sp.type==='lilac'){geo=makeLilac(1,1,pal);mat=petalMaterial(pal.c,{rough:.7,sheen:.3})}
+    else if(sp.type==='cosmos'){geo=makeCosmos(1,rand(.8,1),pal);mat=petalMaterial(pal.c,{sheen:.5})}
+    else if(sp.type==='orchid'){geo=makeOrchid(1,rand(.85,1),pal);mat=petalMaterial(pal.c,{rough:.4,sheen:.4})}
     else{geo=makeDaisy(1,1);mat=petalMaterial('#ffffff',{sheen:.5})}
-    const k=sp.r/reach(geo);
+    const k=sp.r/reach(geo);bakeAO(geo,.62);
     const m=new THREE.Mesh(geo,[tint(mat,'petal'),partsMat]);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;
     const hd=sp.dir.clone().add(new V3(rand(-.1,.1),rand(-.04,.04),rand(-.1,.1))).normalize();
     m.position.copy(CEN).addScaledVector(sp.dir,RD+rand(-.03,.07));m.quaternion.setFromUnitVectors(new V3(0,1,0),hd);m.rotateY(rand(0,6.28));
@@ -1000,6 +1105,9 @@ function frame(){requestAnimationFrame(frame);const now=performance.now()/1000,d
     for(const p of cur.falling){const t=((now-bloomStart-2.5)*p.sp*.25+p.ph)%1;p.m.visible=bt>2.5;
       p.m.position.set(p.x+.22*Math.sin(now*.7+p.r),3.4-t*5.2,p.z+.15*Math.cos(now*.5+p.r));
       p.m.rotation.set(now*.8+p.r,now*.5,Math.sin(now*.6+p.r)*.8)}}
+  const act=ctl.ptr.size>0||Math.abs(ctl.vel)>.03||now-ctl.last<1.2||Math.abs(ctl.zoomT-ctl.zoom)>.003||Math.abs(ctl.tiltT-ctl.tilt)>.003||now-bloomStart<4.5||
+    !!care.anim||now-care.perk<1||(now-care.wet>-1.5&&now-care.wet<11)||(cur&&cur.dew.active)||stage.classList.contains('watering'),since=now-perf.lr;
+  if(!paused&&since>=0&&since<(act?1/62:1/31)-.003)return;perf.lr=now;
   renderer.render(scene,camera);
   if(!paused&&now-perf.t0>3){perf.n++;if(dt>1/36)perf.slow++;if(perf.n>=90){if(perf.slow>54&&perf.pr>1){perf.pr=Math.max(1,perf.pr-.25);renderer.setPixelRatio(perf.pr);resize()}perf.n=perf.slow=0}}}
 
@@ -1223,7 +1331,8 @@ function fxSet(modes){const key=modes.join(',');if(key===FXS.key)return;FXS.key=
   for(const m of modes)if(!FXS.p[m]){FXS.p[m]=[];const M=FXM[m];if(M)for(let i=0;i<Math.round(M.n()*FXK);i++)FXS.p[m].push(M.make(true))}
   if(!modes.length){cancelAnimationFrame(FXS.raf);FXS.raf=0;fxG.clearRect(0,0,FXS.w,FXS.h);fxGF.clearRect(0,0,FXS.w,FXS.h);return}
   if(!FXS.raf){FXS.last=0;FXS.raf=requestAnimationFrame(fxLoop)}}
-function fxLoop(ts){FXS.raf=requestAnimationFrame(fxLoop);const t=ts/1000,dt=FXS.last?Math.min(.05,t-FXS.last):0;FXS.last=t;
+function fxLoop(ts){FXS.raf=requestAnimationFrame(fxLoop);const t=ts/1000,minDt=FXS.modes.includes('fireworks')||FXS.modes.includes('confetti')?1/62:1/31;
+  if(FXS.last&&t-FXS.last>=0&&t-FXS.last<minDt-.003)return;const dt=FXS.last?Math.min(.06,Math.max(0,t-FXS.last)):0;FXS.last=t;
   if(document.hidden||!gift.classList.contains('hide')||cfEl.classList.contains('show')||favPanel.classList.contains('show'))return;
   fxG.clearRect(0,0,FXS.w,FXS.h);fxGF.clearRect(0,0,FXS.w,FXS.h);
   for(const m of FXS.modes){const g=FRONT.has(m)?fxGF:fxG;if(m==='fireworks'){fireworks(g,dt);continue}const M=FXM[m],P=FXS.p[m];if(!M||!P)continue;const want=Math.round(M.n()*FXK);

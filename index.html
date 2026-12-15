@@ -173,6 +173,9 @@
   @keyframes blush{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
   .flykiss{position:absolute;width:var(--s);height:calc(var(--s)*.6);margin:calc(var(--s)*-.3) 0 0 calc(var(--s)*-.5);opacity:0;animation:flyk var(--d) cubic-bezier(.15,.7,.3,1) forwards}
   @keyframes flyk{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.25) rotate(var(--r))}}
+  /* ---- effets de fond (neige, saisons, fêtes) et jours spéciaux ---- */
+  .stage canvas.fx{position:absolute;left:0;top:0;z-index:0;pointer-events:none;touch-action:auto}.stage canvas.fx.front{z-index:2}
+  .date.occ{color:#c2185b}
   /* ---- tout sur un seul écran, sans défiler ---- */
   [hidden]{display:none!important}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -257,6 +260,38 @@ const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 const smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t)};
 const C=h=>new THREE.Color(h);
 const WHITE=C('#ffffff');
+
+/* ================= Jours spéciaux ================= */
+const SPECIAL_FROM='2026-12-15',TOGETHER_SINCE='2026-10-14';   // date de couple supposée (« ensemble depuis 2 mois » le 14 déc. 2026)
+function easterKey(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+  h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+  return`${y}-${String(Math.floor(n/31)).padStart(2,'0')}-${String(n%31+1).padStart(2,'0')}`}
+const OCC={
+  bday1:{emoji:'🎂',label:'Joyeux anniversaire',gift:"Ton bouquet d'anniversaire vient d'arriver 🎂",msg:'Happy birthday my Malak, you deserve every flower',fx:'party',
+    style:{mix:[['peony',.4],['rose',.35],['hydrangea',.25]],n:[13,16]},harm:['rose','poudre','blanc'],wrap:2},
+  bday2:{emoji:'🎂',label:'Joyeux anniversaire, bis',gift:"Deuxième anniversaire, deuxième bouquet 🎂",msg:"Happy birthday again, one day isn't enough for you",fx:'party',
+    style:{mix:[['rose',.4],['lily',.3],['carnation',.3]],n:[13,16]},harm:['fuchsia','rose','poudre'],wrap:3},
+  valentine:{emoji:'💘',label:'Joyeuse Saint-Valentin',gift:"Ton bouquet de la Saint-Valentin vient d'arriver 💘",msg:"Happy Valentine's my love, you're my forever",fx:'hearts',
+    style:{mix:[['rose',1]],n:[15,18]},harm:['rouge'],wrap:0},
+  christmas:{emoji:'🎄',label:'Joyeux Noël',gift:"Ton bouquet de Noël vient d'arriver 🎄",msg:"Merry Christmas my Malak, you're my favorite gift",fx:'snow',
+    style:{mix:[['rose',.6],['carnation',.4]],n:[12,15]},harm:['rouge','blanc'],wrap:5},
+  newyear:{emoji:'✨',label:'Bonne année',gift:"Ton bouquet du Nouvel An vient d'arriver ✨",msg:'Happy New Year my love, another year by your side',fx:'fireworks',
+    style:{mix:[['rose',.5],['lily',.25],['anemone',.25]],n:[12,15]},harm:['blanc'],wrap:0},
+  easter:{emoji:'🌷',label:'Joyeuses Pâques',gift:"Ton bouquet de Pâques vient d'arriver 🌷",msg:'Happy Easter my Malak, sweeter than any chocolate',fx:'easter',
+    style:{mix:[['tulip',.6],['ranunc',.4]],n:[13,16],lav:true},harm:['jaune','peche','blanc'],wrap:4},
+  amine:{emoji:'🎉',label:"C'est la fête d'Amine",gift:"Aujourd'hui, c'est la fête d'Amine 🎉",msg:'Today is my birthday, and my favorite gift is you',fx:'party',
+    style:{mix:[['sunflower',.45],['rose',.35],['daisy',.2]],n:[11,14]},harm:['jaune','peche','blanc'],wrap:1},
+  ziad:{emoji:'🎈',label:'Bonne fête Ziad',gift:"C'est la fête de Ziad aujourd'hui 🎈",msg:'Happy birthday Ziad! Give him a big hug from me',fx:'balloons',
+    style:{mix:[['sunflower',.3],['daisy',.3],['ranunc',.4]],n:[11,14]},harm:['corail','jaune','peche'],wrap:7},
+  anniv:{emoji:'💞',label:'',gift:"Ton bouquet d'anniversaire de couple vient d'arriver 💞",msg:'',fx:'hearts',
+    style:{mix:[['rose',.5],['peony',.5]],n:[14,17]},harm:['rouge','rose'],wrap:6}};
+function occasion(k){if(!k||k<SPECIAL_FROM)return null;const y=+k.slice(0,4),md=k.slice(5);
+  const f={'07-15':'bday1','07-20':'bday2','02-14':'valentine','12-25':'christmas','01-01':'newyear','05-05':'amine','12-27':'ziad'}[md];
+  if(f)return f==='newyear'?{...OCC.newyear,label:`Bonne année ${y}`}:OCC[f];
+  if(k===easterKey(y))return OCC.easter;
+  const n=y-+TOGETHER_SINCE.slice(0,4);
+  if(md===TOGETHER_SINCE.slice(5)&&n>=1)return{...OCC.anniv,label:`${n} an${n>1?'s':''} ensemble`,msg:`Happy ${n} year${n>1?'s':''} together, I love you more every day`};
+  return null}
 function weighted(list){let s=0;for(const it of list)s+=it[1];let r=rnd()*s;for(const it of list){if((r-=it[1])<=0)return it[0]}return list[0][0]}
 
 /* ================= Données ================= */
@@ -694,8 +729,9 @@ function capDir(p0=0,p1=MAXP){const cp=mix(Math.cos(p1),Math.cos(p0),rnd()),sp=M
 
 function buildBouquet(dateStr){
   const v2=dateStr>=NEW_FROM;rnd=mulberry(seedFrom((v2?'bouquet-malak-':'malak-3d-')+dateStr));
-  let style=weighted(v2?STYLES2:STYLES);const harm=pick(v2?HARMONIES2:HARMONIES),wrap=pick(WRAPS);
+  let style=weighted(v2?STYLES2:STYLES),harm=pick(v2?HARMONIES2:HARMONIES),wrap=pick(WRAPS);
   let acc=null;if(v2&&style.mix[0][0]!=='tulip'&&!style.mix.some(m=>NEW_TYPES.has(m[0]))&&rnd()<.65){acc=weighted(ACCENTS);style={...style,mix:[...style.mix,[acc,.2]]}}
+  const occ=occasion(dateStr);if(occ){style=occ.style;harm=occ.harm;wrap=WRAPS[occ.wrap];acc=null}   // jours spéciaux
   const root=new THREE.Group(),flowers=[],stemGeos=[],fineGeos=[],tints=[];
   const tint=(m,kind)=>{tints.push({m,base:(m.userData.base||m.color).clone(),dead:DEAD[kind],sheen:m.isMeshPhysicalMaterial?m.sheen:null,rough:m.roughness,env:m.envMapIntensity??1,wet:kind==='petal'||m.map===TEX.leaf});return m};
   tint(partsMat,'green');
@@ -839,7 +875,7 @@ function buildBouquet(dateStr){
   rib.castShadow=rib.receiveShadow=true;root.add(rib);
 
   /* --- mini carte accrochée au nœud --- */
-  const cn=dayNum(dateStr),cardMsg=CARD_MSGS[((cn-1)%CARD_MSGS.length+CARD_MSGS.length)%CARD_MSGS.length],cardTex=tex(cardCanvas(cardMsg),true);
+  const cn=dayNum(dateStr),cardMsg=occ?occ.msg:CARD_MSGS[((cn-1)%CARD_MSGS.length+CARD_MSGS.length)%CARD_MSGS.length],cardTex=tex(cardCanvas(cardMsg),true);
   cardTex.wrapS=cardTex.wrapT=THREE.ClampToEdgeWrapping;cardTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
   const CW=1.24,CH=.775,LS=.14,HOLE=CH*76/640;
   const cmat=new THREE.MeshStandardMaterial({map:cardTex,emissive:0xffffff,emissiveMap:cardTex,emissiveIntensity:.32,alphaTest:.5,roughness:.8,envMapIntensity:.6}),cgeo=new THREE.PlaneGeometry(CW,CH);
@@ -984,12 +1020,13 @@ let offset=0,todayKey=keyAt(Date.now());
 const gift=document.getElementById("gift");
 function render(animate=true){const k=addDays(todayKey,offset),n=dayNum(k);
   document.getElementById("num").textContent=`Bouquet n° ${Math.max(n,1)}`;
-  document.getElementById("date").textContent=offset===0?"Aujourd'hui":new Date(toUTC(k)+432e5).toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+  const occ=occasion(k),dEl=document.getElementById("date");dEl.classList.toggle("occ",!!occ);
+  dEl.textContent=occ?`${occ.emoji} ${occ.label}`:offset===0?"Aujourd'hui":new Date(toUTC(k)+432e5).toLocaleDateString("fr-CA",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
   document.getElementById("prev").disabled=n<=1;document.getElementById("nextBtn").disabled=offset>=0;
   document.getElementById("today").hidden=offset===0;document.getElementById("next").hidden=offset!==0;
   if(cur&&cur.wApplied){applyWet(cur,0);cur.wApplied=0}
   show(k,animate);
-  care.anim=null;care.perk=-10;care.wet=-1e9;care.h=(offset===0&&careState()==='dead')?0:1;updateCareUI();updateFavUI()}
+  care.anim=null;care.perk=-10;care.wet=-1e9;care.h=(offset===0&&careState()==='dead')?0:1;updateCareUI();updateFavUI();updateFx();giftText()}
 function tick(){const t=Date.now();
   const nt=wall(t).h<CHANGE_H?"Nouveau bouquet ce matin à 8 h ♡":"Nouveau bouquet demain à 8 h ♡",ne=document.getElementById("next");if(ne.textContent!==nt)ne.textContent=nt;
   const k=keyAt(t);if(k!==todayKey){todayKey=k;if(offset===0){closeCard();gift.classList.remove("hide");render(false);bloomStart=1e9}else offset--}}
@@ -1119,6 +1156,92 @@ loveBtn.addEventListener('click',()=>{loveBtn.classList.remove('pop');void loveB
     k.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;--s:${26+Math.random()*22}px;--d:${1.6+Math.random()}s;--x:${-40-Math.random()*240}px;--y:${60+Math.random()*260}px;--r:${(Math.random()-.5)*80}deg`;
     k.innerHTML=kissSvg();kissLayer.appendChild(k);k.addEventListener('animationend',()=>k.remove())},60+i*90)});
 loveBtn.addEventListener('animationend',e=>{if(e.animationName==='squish')loveBtn.classList.remove('pop')});
+
+
+/* ================= Effets de fond : neige quand il neige à Montréal, saisons, fêtes ================= */
+const fxMk=c=>{const e=document.createElement('canvas');e.className=c;e.setAttribute('aria-hidden','true');stage.appendChild(e);return e},fxCv=fxMk('fx'),fxCf=fxMk('fx front');
+const FRONT=new Set(['confetti','fireworks','hearts']);   // fêtes : devant le bouquet ; neige, saisons, ballons : derrière
+const fxG=fxCv.getContext('2d'),fxGF=fxCf.getContext('2d'),FXS={modes:[],p:{},key:'',raf:0,last:0,w:1,h:1,rock:.4},FXK=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?.5:1;
+function fxSize(){const r=stage.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);FXS.w=Math.max(1,r.width);FXS.h=Math.max(1,r.height);
+  for(const[c,g]of[[fxCv,fxG],[fxCf,fxGF]]){c.width=Math.round(FXS.w*d);c.height=Math.round(FXS.h*d);g.setTransform(d,0,0,d,0,0)}}
+try{new ResizeObserver(fxSize).observe(stage)}catch(e){addEventListener('resize',fxSize)}fxSize();
+const pk=a=>a[Math.floor(Math.random()*a.length)],HEART_P=new Path2D('M16 29C16 29 0 19 0 9C0 3.5 4 0 8.5 0C11.9 0 14.6 2 16 4.6C17.4 2 20.1 0 23.5 0C28 0 32 3.5 32 9C32 19 16 29 16 29Z');
+let snowNow=0;
+const fall=(sp,sw)=>(p,dt,t)=>{p.y+=p.vy*dt;p.x+=Math.sin(t*p.sw+p.ph)*sw*dt;p.rot+=p.vr*dt;p.t=t;return p.y<FXS.h+18};
+const rise=sw=>(p,dt,t)=>{p.y+=p.vy*dt;p.x+=Math.sin(t*p.sw+p.ph)*sw*dt;p.t=t;return p.y>-(p.s||p.r||10)*3-70};
+const fxDrop=f=>({x:rr(0,FXS.w),y:f?rr(-10,FXS.h):rr(-40,-8),ph:rr(0,6.3),sw:rr(.6,1.5),rot:rr(0,6.3),vr:rr(-1.6,1.6)});
+function petal(g,s){g.beginPath();g.moveTo(0,-s);g.bezierCurveTo(s*.8,-s*.6,s*.7,s*.5,0,s);g.bezierCurveTo(-s*.7,s*.5,-s*.8,-s*.6,0,-s);g.fill()}
+const FXM={
+  snow:{n:()=>snowNow?[0,55,100,140][snowNow]:70,
+    make:f=>{const r=rr(1.2,3.6);return{...fxDrop(f),r,vy:rr(22,40)*(.55+r/4),a:rr(.6,.95),cr:Math.random()<.28,vr:rr(-.8,.8)}},step:fall(0,14),
+    draw:(g,p)=>{if(p.cr){const s=p.r*2.6;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.strokeStyle=`rgba(135,165,215,${p.a})`;g.lineWidth=1.1;g.lineCap='round';g.beginPath();
+        for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.cos(a),d=Math.sin(a);g.moveTo(0,0);g.lineTo(c*s,d*s);
+          const bx=c*s*.58,by=d*s*.58;for(const o of[.7,-.7]){g.moveTo(bx,by);g.lineTo(bx+Math.cos(a+o)*s*.32,by+Math.sin(a+o)*s*.32)}}g.stroke();g.restore()}
+      else{g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fillStyle=`rgba(255,255,255,${p.a})`;g.fill();g.lineWidth=.8;g.strokeStyle=`rgba(145,170,210,${p.a*.6})`;g.stroke()}}},
+  frost:{n:()=>18,make:f=>({x:rr(0,FXS.w),y:rr(0,FXS.h),s:rr(3,6.5),ph:rr(0,6.3),tw:rr(.6,1.4),vy:rr(3,7)}),
+    step:(p,dt,t)=>{p.y+=p.vy*dt;p.a=Math.max(0,Math.sin(t*p.tw+p.ph))*.75;return p.y<FXS.h+8},
+    draw:(g,p)=>{if(p.a<.02)return;const s=p.s;g.fillStyle=`rgba(160,190,235,${p.a})`;g.beginPath();g.moveTo(p.x,p.y-s);g.quadraticCurveTo(p.x,p.y,p.x+s*.45,p.y);g.quadraticCurveTo(p.x,p.y,p.x,p.y+s);
+      g.quadraticCurveTo(p.x,p.y,p.x-s*.45,p.y);g.quadraticCurveTo(p.x,p.y,p.x,p.y-s);g.fill()}},
+  petals:{n:()=>14,make:f=>({...fxDrop(f),s:rr(5,8.5),vy:rr(22,40),c:pk(['#f9a8c7','#ffc3d8','#ffd6e5','#f48fb1','#ffe0ec']),a:rr(.75,.95)}),step:fall(0,22),
+    draw:(g,p)=>{g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.scale(1,.55+.45*Math.abs(Math.sin(p.rot*1.3)));g.globalAlpha=p.a;g.fillStyle=p.c;petal(g,p.s);g.restore()}},
+  leaves:{n:()=>12,make:f=>({...fxDrop(f),s:rr(7,12),vy:rr(26,46),vr:rr(-1.9,1.9),c:pk(['#e07a2e','#c9502a','#e8a33a','#b8432a','#d98b2b','#cf6a2c']),a:rr(.78,.95)}),step:fall(0,30),
+    draw:(g,p)=>{g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.scale(1,.6+.4*Math.abs(Math.cos(p.rot)));g.globalAlpha=p.a;g.fillStyle=p.c;const s=p.s;g.beginPath();
+      g.moveTo(0,-s);g.bezierCurveTo(s*.75,-s*.45,s*.6,s*.55,0,s);g.bezierCurveTo(-s*.6,s*.55,-s*.75,-s*.45,0,-s);g.fill();
+      g.strokeStyle='rgba(90,40,10,.35)';g.lineWidth=.8;g.beginPath();g.moveTo(0,-s*.85);g.lineTo(0,s*1.25);g.stroke();g.restore()}},
+  motes:{n:()=>22,make:f=>({x:rr(0,FXS.w),y:f?rr(0,FXS.h):FXS.h+rr(5,20),r:rr(1.5,3.2),vy:-rr(8,18),ph:rr(0,6.3),tw:rr(1,2.5),sw:rr(.3,.8)}),
+    step:(p,dt,t)=>{p.y+=p.vy*dt;p.x+=Math.sin(t*p.sw+p.ph)*8*dt;p.a=.3+.45*(.5+.5*Math.sin(t*p.tw+p.ph));return p.y>-10},
+    draw:(g,p)=>{const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);gr.addColorStop(0,`rgba(255,200,90,${p.a})`);gr.addColorStop(1,'rgba(255,200,90,0)');
+      g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y,p.r*3,0,6.283);g.fill()}},
+  confetti:{n:()=>55,make:f=>({...fxDrop(f),w:rr(5,8),h:rr(9,13),vy:rr(70,130),sw:rr(1.5,3),vr:rr(-4,4),fl:rr(3,7),c:pk(['#ff4f86','#ffc928','#4fc3f7','#7ed957','#b388ff','#ff8a3d'])}),
+    step:fall(0,30),draw:(g,p)=>{g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.scale(1,Math.cos((p.t||0)*p.fl+p.ph));g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}},
+  balloons:{n:()=>7,make:f=>{const r=rr(15,22);return{x:rr(r,FXS.w-r),y:f?rr(FXS.h*.15,FXS.h+60):FXS.h+r*1.3+rr(10,140),r,vy:-rr(32,55),ph:rr(0,6.3),sw:rr(.5,1),
+      c:pk(['#ff6f9f','#ffd54f','#64b5f6','#81c784','#ba68c8','#ff8a65','#f06292'])}},step:rise(10),
+    draw:(g,p)=>{const x=p.x,y=p.y,r=p.r,ry=r*1.22,t=p.t||0;g.strokeStyle='rgba(120,80,95,.55)';g.lineWidth=1;g.beginPath();g.moveTo(x,y+ry+3);
+      g.quadraticCurveTo(x+Math.sin(t*2+p.ph)*8,y+ry+30,x+Math.sin(t*1.3+p.ph)*4,y+ry+60);g.stroke();g.fillStyle=p.c;g.beginPath();g.ellipse(x,y,r,ry,0,0,6.283);g.fill();
+      g.beginPath();g.moveTo(x-3.5,y+ry+4);g.lineTo(x+3.5,y+ry+4);g.lineTo(x,y+ry-1);g.closePath();g.fill();
+      g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.ellipse(x-r*.38,y-ry*.42,r*.22,ry*.3,-.5,0,6.283);g.fill()}},
+  hearts:{n:()=>14,make:f=>({x:rr(0,FXS.w),y:f?rr(0,FXS.h):FXS.h+rr(10,40),s:rr(9,16),vy:-rr(24,46),ph:rr(0,6.3),sw:rr(.6,1.3),a:rr(.5,.8),
+      c:pk(['#ff4f86','#ff7aa8','#e0245e','#ffb3cb','#ff94b8'])}),step:rise(18),
+    draw:(g,p)=>{g.save();g.translate(p.x,p.y);g.rotate(Math.sin((p.t||0)*p.sw*1.4+p.ph)*.35);g.globalAlpha=p.a;g.fillStyle=p.c;const k=p.s/32;g.scale(k,k);g.translate(-16,-14.5);
+      g.fill(HEART_P);g.restore()}},
+  easter:{n:()=>18,make:f=>({...fxDrop(f),egg:Math.random()<.45,s:rr(5,8.5),vy:rr(20,36),vr:rr(-1.2,1.2),c:pk(['#ffe082','#ffccbc','#d1c4e9','#c8e6c9','#b3e5fc','#f8bbd0'])}),
+    step:fall(0,20),draw:(g,p)=>{g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=p.c;
+      if(p.egg){const s=p.s*1.6;g.beginPath();g.ellipse(0,0,s*.72,s,0,0,6.283);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.3;g.beginPath();
+        for(let i=-3;i<=3;i++)g.lineTo(i*s*.2,(i%2?-1:1)*s*.14);g.stroke()}
+      else{g.scale(1,.55+.45*Math.abs(Math.sin(p.rot*1.3)));g.globalAlpha=.9;petal(g,p.s)}g.restore()}}};
+const FWC=['#ff3d7f','#ffb300','#7c4dff','#00b0ff','#ff6e40','#00c853','#e040fb'];
+function fireworks(g,dt){const P=FXS.p.fireworks;FXS.rock-=dt;
+  if(FXS.rock<=0){FXS.rock=rr(.45,1)/FXK;P.push({k:'r',x:rr(FXS.w*.15,FXS.w*.85),y:FXS.h+5,vx:rr(-18,18),vy:-rr(FXS.h*.95,FXS.h*1.25),ty:rr(FXS.h*.1,FXS.h*.4),c:pk(FWC)})}
+  for(let i=P.length-1;i>=0;i--){const p=P[i];
+    if(p.k==='r'){p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.strokeStyle='#ffcf5a';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(p.x-p.vx*.03,p.y-p.vy*.03);g.lineTo(p.x,p.y);g.stroke();
+      if(p.y<=p.ty||p.vy>-40){P.splice(i,1);const n=52+Math.floor(Math.random()*20),sp=rr(150,240);
+        for(let j=0;j<n;j++){const a=j/n*6.283+rr(-.06,.06),v=sp*rr(.6,1);P.push({k:'s',x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rr(1.2,1.9),age:0,c:Math.random()<.25?'#ffd45e':p.c})}}}
+    else{p.age+=dt;if(p.age>=p.l){P.splice(i,1);continue}const dr=Math.pow(.35,dt);p.vx*=dr;p.vy=p.vy*dr+80*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+      g.globalAlpha=1-p.age/p.l;g.strokeStyle=p.c;g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(p.x-p.vx*.09,p.y-p.vy*.09);g.lineTo(p.x,p.y);g.stroke();g.globalAlpha=1}}}
+function fxSet(modes){const key=modes.join(',');if(key===FXS.key)return;FXS.key=key;FXS.modes=modes;
+  for(const k of Object.keys(FXS.p))if(!modes.includes(k))delete FXS.p[k];
+  for(const m of modes)if(!FXS.p[m]){FXS.p[m]=[];const M=FXM[m];if(M)for(let i=0;i<Math.round(M.n()*FXK);i++)FXS.p[m].push(M.make(true))}
+  if(!modes.length){cancelAnimationFrame(FXS.raf);FXS.raf=0;fxG.clearRect(0,0,FXS.w,FXS.h);fxGF.clearRect(0,0,FXS.w,FXS.h);return}
+  if(!FXS.raf){FXS.last=0;FXS.raf=requestAnimationFrame(fxLoop)}}
+function fxLoop(ts){FXS.raf=requestAnimationFrame(fxLoop);const t=ts/1000,dt=FXS.last?Math.min(.05,t-FXS.last):0;FXS.last=t;
+  if(document.hidden||!gift.classList.contains('hide')||cfEl.classList.contains('show')||favPanel.classList.contains('show'))return;
+  fxG.clearRect(0,0,FXS.w,FXS.h);fxGF.clearRect(0,0,FXS.w,FXS.h);
+  for(const m of FXS.modes){const g=FRONT.has(m)?fxGF:fxG;if(m==='fireworks'){fireworks(g,dt);continue}const M=FXM[m],P=FXS.p[m];if(!M||!P)continue;const want=Math.round(M.n()*FXK);
+    while(P.length<want)P.push(M.make(false));
+    for(let i=P.length-1;i>=0;i--){if(!M.step(P[i],dt,t)){if(P.length>want)P.splice(i,1);else P[i]=M.make(false);continue}M.draw(g,P[i])}}}
+function seasonFx(k){const md=k.slice(5);return md>='03-20'&&md<'06-21'?'petals':md>='06-21'&&md<'09-15'?'motes':md>='09-15'&&md<'12-01'?'leaves':'frost'}
+function updateFx(){const o=occasion(addDays(todayKey,offset)),m=[];if(o)m.push(...(o.fx==='party'?['confetti','balloons']:[o.fx]));
+  if(snowNow&&!m.includes('snow'))m.push('snow');if(!m.length)m.push(seasonFx(todayKey));fxSet(m)}
+function giftText(){const o=occasion(todayKey),p=document.querySelector('#gift p'),b=document.querySelector('#gift .big');
+  if(p)p.textContent=o?o.gift:"Ton bouquet du jour vient d'arriver.";if(b)b.textContent=o?o.emoji:'💐'}
+/* --- météo de Montréal (Open-Meteo, sans clé) : la neige tombe en fond quand il neige pour vrai --- */
+function setSnow(s){const was=snowNow;snowNow=s;if(s!==was){FXS.key='';delete FXS.p.snow;updateFx()}
+  if(s&&!was){let shown=null;try{shown=sessionStorage.getItem('snow-toast')}catch(e){}if(!shown){setTimeout(()=>toast('❄️ Il neige à Montréal'),1200);try{sessionStorage.setItem('snow-toast','1')}catch(e){}}}}
+async function checkSnow(){try{const c=JSON.parse(lsGet('mtl-weather')||'null');if(c&&Date.now()-c.t<15*60e3){setSnow(c.s);return}}catch(e){}
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=45.5017&longitude=-73.5673&current=weather_code,snowfall&timezone=America%2FToronto',{cache:'no-store'});
+    if(!r.ok)return;const j=await r.json(),code=j.current&&j.current.weather_code,sf=(j.current&&j.current.snowfall)||0;
+    const s=code===75||code===86?3:code===73?2:(code===71||code===77||code===85||sf>0)?1:0;lsSet('mtl-weather',JSON.stringify({t:Date.now(),s}));setSnow(s)}catch(e){}}
+checkSnow();setInterval(checkSnow,15*60e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSnow()});
 
 let opened=null;try{opened=localStorage.getItem("malak-opened")}catch(e){}
 const fontsReady=Promise.race([document.fonts?Promise.all([document.fonts.load('100px "Great Vibes"'),document.fonts.load('700 100px "Caveat"')]):Promise.resolve(),new Promise(r=>setTimeout(r,3000))]);
